@@ -10,6 +10,7 @@ $OMIE_CL     = "https://app.omie.com.br/api/v1/geral/clientes/"
 $OMIE_CP     = "https://app.omie.com.br/api/v1/financas/contapagar/"
 $META_VALOR  = 200000
 $META_INICIO = 1031143.11  # valor no inicio do tracking
+$META_DATA_INICIO = [datetime]"2026-06-01"  # inicio do painel: base do recuperado historico e da nova inadimplencia
 $MIN_DIAS_UTEIS = 3          # banco reconhece boleto em 2 dias uteis; abaixo disso nao e inadimplencia
 $HIST_FILE   = "$REPO\historico.json"
 $EMAIL_CFG   = "$REPO\email-config.json"
@@ -290,6 +291,53 @@ function Send-InsightEmail($insights, $emailCfg, $dadosEmp, $totalGeral, $totalI
     }
 }
 
+function Get-Recuperados($app_key, $app_secret, $empNome, $mapa) {
+    # Titulos recebidos COM ATRASO desde o inicio do painel (recuperado historico, acumulado).
+    # Usa os movimentos financeiros, que trazem a data real de pagamento (dDtPagamento).
+    # So conta como recuperado o que foi pago $MIN_DIAS_UTEIS+ dias uteis apos o vencimento.
+    $OMIE_MF = "https://app.omie.com.br/api/v1/financas/mf/"
+    $rec = @(); $pag = 1
+    do {
+        $b = @{ call="ListarMovimentos"; app_key=$app_key; app_secret=$app_secret
+                param=@(@{ nPagina=$pag; nRegPorPagina=500; cNatureza="R"
+                           dDtPagtoDe=$META_DATA_INICIO.ToString("dd/MM/yyyy"); dDtPagtoAte=$HOJE.ToString("dd/MM/yyyy") }) } | ConvertTo-Json -Depth 5
+        $r = $null
+        for ($t=1; $t -le 3; $t++) {
+            try { $r = Invoke-RestMethod -Uri $OMIE_MF -Method Post -Body $b -ContentType "application/json" -TimeoutSec 120; break }
+            catch { Write-Host "  [AVISO] movimentos pag $pag tentativa $t falhou: $($_.Exception.Message) $($_.ErrorDetails.Message)"; if ($t -lt 3) { Start-Sleep -Seconds 5 } }
+        }
+        if ($null -eq $r -or $r.faultstring) { Write-Host "  [ERRO] movimentos financeiros indisponiveis (pag $pag)."; $script:API_FALHOU = $true; break }
+        foreach ($m in $r.movimentos) {
+            $d = $m.detalhes
+            if ($d.cGrupo -ne "CONTA_A_RECEBER") { continue }
+            try {
+                $venc = [datetime]::ParseExact($d.dDtVenc,"dd/MM/yyyy",$null).Date
+                $pgto = [datetime]::ParseExact($d.dDtPagamento,"dd/MM/yyyy",$null).Date
+            } catch { continue }
+            # dias uteis entre vencimento e pagamento
+            $du = 0; $x = $venc.AddDays(1)
+            while ($x -le $pgto) {
+                if ($x.DayOfWeek -ne [System.DayOfWeek]::Saturday -and $x.DayOfWeek -ne [System.DayOfWeek]::Sunday) { $du++ }
+                $x = $x.AddDays(1)
+            }
+            if ($du -lt $MIN_DIAS_UTEIS) { continue }
+            $cod = [string]$d.nCodCliente
+            $nf  = "$($d.cNumDocFiscal)".Trim(); if (-not $nf) { $nf = "$($d.cNumTitulo)".Trim() }; if (-not $nf) { $nf = "&mdash;" }
+            $rec += [PSCustomObject]@{
+                emp     = $empNome
+                cliente = if ($mapa.ContainsKey($cod)) { $mapa[$cod] } else { "Cod $cod" }
+                venc    = $venc
+                pgto    = $pgto
+                dias    = [int]($pgto - $venc).TotalDays
+                nf      = $nf
+                valor   = [double]$m.resumo.nValPago
+            }
+        }
+        $tot = [int]$r.nTotPaginas; $pag++
+    } while ($pag -le $tot)
+    return $rec
+}
+
 function Get-ContasLiquidadas($app_key, $app_secret) {
     # Busca titulos com status RECEBIDO modificados nos ultimos 60 dias (info.dAlt = data do pagamento)
     # O filtro de data sem filtrar_por_tipo_data aplica em info.dAlt (ultima alteracao)
@@ -444,6 +492,7 @@ foreach ($emp in $EMPRESAS) {
     $crAbertas   = Get-ContasReceberAberto $emp.app_key $emp.app_secret
     $cpPendentes = Get-ContasPagar $emp.app_key $emp.app_secret
     $liquidados  = Get-ContasLiquidadas $emp.app_key $emp.app_secret
+    $recuperados = @(Get-Recuperados $emp.app_key $emp.app_secret $emp.nome $mapa)
 
     # Separar: em processamento bancario (< MIN_DIAS_UTEIS dias uteis) vs inadimplencia real
     $contas    = @(); $contasProc = @()
@@ -557,6 +606,7 @@ foreach ($emp in $EMPRESAS) {
         crCount=($contas.Count + $crAbertas.Count); cpCount=$cpPendentes.Count
         movHtml=$movHtml; liquidados=$liquidados; contasAbertas=$contas; mapaClientes=$mapa
         valProc=$valProc; cntProc=$contasProc.Count
+        recuperados=$recuperados
     }
     Write-Host "  Inadimplente: $(Fmt-BRL $total) | A Receber: $(Fmt-BRL $totalAReceber) | A Pagar: $(Fmt-BRL $totalAPagar)"
 }
@@ -979,7 +1029,9 @@ details[open].curr-hist summary::before { transform: rotate(90deg); }
 .meta-pct-bg   { flex: 1; height: 7px; background: #eee; border-radius: 4px; overflow: hidden; }
 .meta-pct-fill { height: 100%; border-radius: 4px; }
 .meta-pct-txt  { font-size: 12px; font-weight: 800; min-width: 44px; text-align: right; }
-.meta-stats { display: grid; grid-template-columns: repeat(4,1fr); gap: 12px; border-top: 1px solid #f0f0f0; padding-top: 14px; }
+.meta-stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px,1fr)); gap: 12px; border-top: 1px solid #f0f0f0; padding-top: 14px; }
+.meta-rec-detalhe { margin-top: 12px; padding: 10px 14px; background: #f7f9fb; border-left: 3px solid #43a047; border-radius: 0 6px 6px 0; font-size: 12px; color: #555; line-height: 1.6; }
+.meta-rec-detalhe div + div { margin-top: 4px; }
 .meta-stat-val { font-size: 17px; font-weight: 800; line-height: 1.2; }
 .meta-stat-lbl { font-size: 11px; color: #999; margin-top: 3px; }
 .prio-summary { display: grid; grid-template-columns: repeat(3,1fr); gap: 14px; margin-bottom: 20px; }
@@ -1217,6 +1269,31 @@ $ptBR2 = [System.Globalization.CultureInfo]::GetCultureInfo("pt-BR")
 $_baixasSorted = @($_allLiquidados | Where-Object { $_._dl -and $_._dl.Trim().Length -gt 2 } |
     Sort-Object { try { [datetime]::ParseExact($_._dl,"dd/MM/yyyy",$null) } catch { [datetime]::MinValue } } -Descending)
 $_totalBaixas = [double]($_baixasSorted | Measure-Object { [double]$_.valor_documento } -Sum).Sum
+
+# ─── Recuperado historico (acumulado desde o inicio do painel) e nova inadimplencia ───
+# Recuperado = pago com atraso desde $META_DATA_INICIO. So cresce: nao e abatido por novos vencimentos.
+$_recTodos = @(); $dadosEmp | ForEach-Object { $_recTodos += @($_.recuperados) }
+$_recTodos = @($_recTodos | Sort-Object pgto -Descending)
+$_recEstoque = @($_recTodos | Where-Object { $_.venc -lt $META_DATA_INICIO })   # ja estava vencido no inicio
+$_recNovos   = @($_recTodos | Where-Object { $_.venc -ge $META_DATA_INICIO })   # venceu depois e foi pago com atraso
+$recHistTotal   = [double]($_recTodos   | Measure-Object valor -Sum).Sum
+$recHistEstoque = [double]($_recEstoque | Measure-Object valor -Sum).Sum
+$recHistNovos   = [double]($_recNovos   | Measure-Object valor -Sum).Sum
+
+# Nova inadimplencia = titulos que venceram a partir do inicio do painel e continuam em aberto
+$novaInadTotal = 0.0; $novaInadCnt = 0; $novaInad31 = 0.0; $estoqueAberto = 0.0; $estoqueAbertoCnt = 0
+foreach ($__c in $_allAbertos) {
+    $__v = [double]$__c.valor_documento
+    try { $__venc = [datetime]::ParseExact($__c.data_vencimento,"dd/MM/yyyy",$null) } catch { continue }
+    if ($__venc -ge $META_DATA_INICIO) {
+        $novaInadTotal += $__v; $novaInadCnt++
+        if ((Get-DiasAtraso $__c.data_vencimento) -gt 30) { $novaInad31 += $__v }
+    } else { $estoqueAberto += $__v; $estoqueAbertoCnt++ }
+}
+
+# Recuperacao dos ultimos 60 dias (mesmo criterio: so o que foi pago com atraso) — usada nos insights
+$_baixasSorted = @($_recTodos | Where-Object { $_.pgto -ge $HOJE.Date.AddDays(-60) })
+$_totalBaixas  = [double]($_baixasSorted | Measure-Object valor -Sum).Sum
 
 # ─── Insights correlacionados inline (bloco Inadimplente, Corrente, Meta) ─────
 
@@ -1465,26 +1542,20 @@ if ($histData.Count -ge 2) {
 $insightsPanelHtml += $trendBarHtml
 
 $baixasHtml = ""
-if ($_baixasSorted.Count -eq 0) {
-    $baixasHtml = "<p class='baixas-empty'>Nenhuma baixa registrada nos ultimos 60 dias.</p>"
+if ($_recTodos.Count -eq 0) {
+    $baixasHtml = "<p class='baixas-empty'>Nenhum titulo recuperado desde $($META_DATA_INICIO.ToString('dd/MM/yyyy')).</p>"
 } else {
-    $baixasHtml = "<table class='baixas-table'><thead><tr><th>Data Pgto</th><th>Empresa</th><th>Cliente</th><th>Vencimento</th><th style='text-align:center'>NF</th><th style='text-align:right'>Valor</th></tr></thead><tbody>"
-    foreach ($c in $_baixasSorted) {
-        $cod   = [string]$c.codigo_cliente_fornecedor
-        $nome  = if ($_mapaGeral.ContainsKey($cod)) { $_mapaGeral[$cod] } else { "Cod $cod" }
-        # Identificar empresa pelo app_key — nao disponivel aqui, usar nome do mapa de cada empresa
-        $empNome = ""
-        foreach ($__e in $dadosEmp) {
-            if ($__e.mapaClientes.ContainsKey($cod)) { $empNome = "ICC $($__e.nome)"; break }
-        }
-        $val   = [double]$c.valor_documento
+    # Lista acumulada: tudo que foi pago com atraso desde o inicio do painel, do mais recente ao mais antigo
+    $baixasHtml = "<table class='baixas-table'><thead><tr><th>Data Pgto</th><th>Empresa</th><th>Cliente</th><th>Vencimento</th><th style='text-align:center'>Atraso</th><th style='text-align:center'>NF</th><th style='text-align:right'>Valor</th></tr></thead><tbody>"
+    foreach ($c in $_recTodos) {
         $baixasHtml += "<tr>"
-        $baixasHtml += "<td style='white-space:nowrap;font-weight:700;color:#2e7d32'>$($c._dl)</td>"
-        $baixasHtml += "<td style='font-size:11px;color:#666'>$empNome</td>"
-        $baixasHtml += "<td>$(Esc-Html $nome)</td>"
-        $baixasHtml += "<td style='text-align:center;color:#999;font-size:11px'>$($c.data_vencimento)</td>"
-        $baixasHtml += "<td style='text-align:center;font-weight:600;color:#555'>$(Get-NotaFiscal $c)</td>"
-        $baixasHtml += "<td style='text-align:right;font-weight:700;color:#2e7d32'>R`$ $($val.ToString('N2',$ptBR2))</td>"
+        $baixasHtml += "<td style='white-space:nowrap;font-weight:700;color:#2e7d32'>$($c.pgto.ToString('dd/MM/yyyy'))</td>"
+        $baixasHtml += "<td style='font-size:11px;color:#666'>ICC $($c.emp)</td>"
+        $baixasHtml += "<td>$(Esc-Html $c.cliente)</td>"
+        $baixasHtml += "<td style='text-align:center;color:#999;font-size:11px'>$($c.venc.ToString('dd/MM/yyyy'))</td>"
+        $baixasHtml += "<td style='text-align:center;color:#999;font-size:11px'>$($c.dias) d</td>"
+        $baixasHtml += "<td style='text-align:center;font-weight:600;color:#555'>$($c.nf)</td>"
+        $baixasHtml += "<td style='text-align:right;font-weight:700;color:#2e7d32'>R`$ $($c.valor.ToString('N2',$ptBR2))</td>"
         $baixasHtml += "</tr>"
     }
     $baixasHtml += “</tbody></table>”
@@ -1684,13 +1755,18 @@ $CSS
       </div>
       <div class="meta-stats">
         <div><div class="meta-stat-val" style="color:#1e3a5f">$(Fmt-BRL $totalGeral)</div><div class="meta-stat-lbl">Inadimplencia atual</div></div>
-        <div><div class="meta-stat-val" style="color:#43a047">$(Fmt-BRL $reduzido)</div><div class="meta-stat-lbl">Ja reduzido desde inicio</div></div>
+        <div><div class="meta-stat-val" style="color:#43a047">$(Fmt-BRL $recHistTotal)</div><div class="meta-stat-lbl">Recuperado historico (desde $($META_DATA_INICIO.ToString('dd/MM/yyyy')))</div></div>
+        <div><div class="meta-stat-val" style="color:#e65100">$(Fmt-BRL $novaInadTotal)</div><div class="meta-stat-lbl">Nova inadimplencia ($novaInadCnt titulos em aberto)</div></div>
         <div><div class="meta-stat-val" style="color:#e53935">$(Fmt-BRL $recuperarTotal)</div><div class="meta-stat-lbl">Falta reduzir</div></div>
         <div><div class="meta-stat-val">$(Fmt-BRL $recDia)</div><div class="meta-stat-lbl">Recuperar / dia (necessario)</div></div>
       </div>
+      <div class="meta-rec-detalhe">
+        <div><strong>Recuperado historico</strong> = $(Fmt-BRL $recHistEstoque) do estoque que ja estava vencido em $($META_DATA_INICIO.ToString('dd/MM/yyyy')) ($($_recEstoque.Count) titulos) + $(Fmt-BRL $recHistNovos) de titulos que venceram depois e foram pagos com atraso ($($_recNovos.Count) titulos). Valor acumulado: nao diminui quando entra inadimplencia nova.</div>
+        <div><strong>Inadimplencia atual</strong> = $(Fmt-BRL $estoqueAberto) ainda em aberto do estoque inicial ($estoqueAbertoCnt titulos) + $(Fmt-BRL $novaInadTotal) de nova inadimplencia, dos quais $(Fmt-BRL $novaInad31) ja passaram de 30 dias.</div>
+      </div>
       $insightMetaHtml
       <details class="baixas-panel">
-        <summary>&#x2705; Titulos Baixados &mdash; $($_baixasSorted.Count) pagamentos &middot; $(Fmt-BRL $_totalBaixas) (ultimos 60 dias)</summary>
+        <summary>&#x2705; Titulos Recuperados &mdash; $($_recTodos.Count) pagamentos com atraso &middot; $(Fmt-BRL $recHistTotal) (desde $($META_DATA_INICIO.ToString('dd/MM/yyyy')))</summary>
         <div class="baixas-body">$baixasHtml</div>
       </details>
     </div>
