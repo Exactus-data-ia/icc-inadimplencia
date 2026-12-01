@@ -1,5 +1,5 @@
 ﻿# ICC - Gerador de Relatorio Integrado (Inadimplencia + Fluxo de Caixa)
-# Executa a cada 7 minutos via Task Scheduler
+# Executa a cada 20 minutos via Task Scheduler (tarefa ICC-Inadimplencia-Atualizar)
 
 $REPO        = "C:\Users\MICRO1\Documents\icc-inadimplencia"
 $HTML        = "$REPO\index.html"
@@ -1625,7 +1625,7 @@ $htmlContent = @"
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<meta http-equiv="refresh" content="4500">
+<meta http-equiv="refresh" content="1200">
 <title>ICC Grupo &mdash; Relatorio Integrado</title>
 <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
 <style>
