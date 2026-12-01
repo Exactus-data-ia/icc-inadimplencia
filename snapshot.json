@@ -1,16 +1,16 @@
 ﻿{
     "dia_cli":  0,
-    "sem_cli":  0,
+    "sem_cli":  null,
     "ts_tri":  "2026-11-30 11:19",
     "ts_mes":  "2026-11-03 09:32",
     "tri_total":  null,
     "dia_90":  0,
-    "sem_90":  0,
+    "sem_90":  null,
     "dia_tit":  0,
     "mes_total":  766760.25000000012,
-    "sem_tit":  0,
-    "ts_dia":  "2026-12-01 11:02",
+    "sem_tit":  null,
+    "ts_dia":  "2026-12-01 12:17",
     "dia_total":  0,
     "ts_sem":  "2026-12-01 11:02",
-    "sem_total":  0
+    "sem_total":  null
 }
