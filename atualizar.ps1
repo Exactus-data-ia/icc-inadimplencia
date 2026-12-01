@@ -50,12 +50,13 @@ function Get-Contas($app_key, $app_secret) {
                 $r = Invoke-RestMethod -Uri $OMIE_CR -Method Post -Body $b -ContentType "application/json" -TimeoutSec 60
                 break
             } catch {
-                Write-Host "  [AVISO] pag $pag tentativa $tentativa falhou: $($_.Exception.Message)"
+                Write-Host "  [AVISO] pag $pag tentativa $tentativa falhou: $($_.Exception.Message) $($_.ErrorDetails.Message)"
                 if ($tentativa -lt 3) { Start-Sleep -Seconds 5 }
             }
         }
-        if ($null -eq $r) { Write-Host "  [ERRO] API nao respondeu apos 3 tentativas (pag $pag). Abortando."; break }
-        if ($r.faultstring) { Write-Host "  [ERRO API] $($r.faultstring) (pag $pag)"; break }
+        # Falha de API nao pode virar "inadimplencia zero": sinaliza para abortar a publicacao
+        if ($null -eq $r) { Write-Host "  [ERRO] API nao respondeu apos 3 tentativas (pag $pag). Abortando."; $script:API_FALHOU = $true; break }
+        if ($r.faultstring) { Write-Host "  [ERRO API] $($r.faultstring) (pag $pag)"; $script:API_FALHOU = $true; break }
         if ($r.conta_receber_cadastro) { $all += $r.conta_receber_cadastro }
         $tot = [int]$r.total_de_paginas; $pag++
     } while ($pag -le $tot)
@@ -489,11 +490,14 @@ foreach ($emp in $EMPRESAS) {
 
         # Acumular clientes
         if (-not $clMap.ContainsKey($nome)) {
-            $clMap[$nome] = @{ total=0.0; titulos=0; max_dias=0; nome=$nome; empresa="ICC $($emp.nome)" }
+            $clMap[$nome] = @{ total=0.0; titulos=0; max_dias=0; nome=$nome; empresa="ICC $($emp.nome)"; nfs=@() }
         }
         $clMap[$nome].total   += $val
         $clMap[$nome].titulos += 1
         if ($dias -gt $clMap[$nome].max_dias) { $clMap[$nome].max_dias = $dias }
+        # Coletar NF do titulo (ordenada por valor depois)
+        $__nf = Get-NotaFiscal $c
+        if ($__nf -ne "&mdash;") { $clMap[$nome].nfs += @{ nf=$__nf; val=$val; venc=$c.data_vencimento; dias=$dias } }
     }
 
     # Top 30 clientes por valor
@@ -514,6 +518,7 @@ foreach ($emp in $EMPRESAS) {
             go = $g.go
             p  = 0
             cnt= $cl.Value.titulos
+            nfs= @($cl.Value.nfs | Sort-Object { [double]$_.val } -Descending)
         }
     }
 
@@ -549,6 +554,12 @@ foreach ($emp in $EMPRESAS) {
         valProc=$valProc; cntProc=$contasProc.Count
     }
     Write-Host "  Inadimplente: $(Fmt-BRL $total) | A Receber: $(Fmt-BRL $totalAReceber) | A Pagar: $(Fmt-BRL $totalAPagar)"
+}
+
+# Trava: se a API do Omie falhou, nao sobrescrever snapshot/historico/painel com zeros
+if ($script:API_FALHOU) {
+    Write-Host "[$(Get-Date -f 'HH:mm:ss')] [ABORTADO] Falha na API do Omie. Painel NAO atualizado (mantida a ultima versao valida)."
+    exit 1
 }
 
 # â”€â”€â”€ Totais consolidados â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
@@ -678,7 +689,8 @@ $novoSnap | ConvertTo-Json | Set-Content $SNAPSHOT -Encoding UTF8
 
 $histData = @()
 if (Test-Path $HIST_FILE) {
-    try { $histData = @(Get-Content $HIST_FILE -Raw | ConvertFrom-Json) } catch {}
+    # PS 5.1: ConvertFrom-Json devolve o array JSON como um unico objeto; o ForEach desempacota
+    try { $histData = @((Get-Content $HIST_FILE -Raw | ConvertFrom-Json) | ForEach-Object { $_ } | Where-Object { $_.data -is [string] }) } catch {}
 }
 $histData = @($histData | Where-Object { $_.data -ne $HOJE.ToString(“yyyy-MM-dd”) })
 $histData += [PSCustomObject]@{
@@ -692,7 +704,7 @@ $histData += [PSCustomObject]@{
     casos90 = $casos90
 }
 if ($histData.Count -gt 90) { $histData = @($histData | Select-Object -Last 90) }
-$histData | ConvertTo-Json | Set-Content $HIST_FILE -Encoding UTF8
+ConvertTo-Json -InputObject @($histData) | Set-Content $HIST_FILE -Encoding UTF8
 
 # Referências do histórico para insights
 $ref1d  = $histData | Where-Object { $_.data -eq $HOJE.AddDays(-1).ToString(“yyyy-MM-dd”) } | Select-Object -Last 1
@@ -985,6 +997,14 @@ details[open].curr-hist summary::before { transform: rotate(90deg); }
 .prio-table .pareto-row td { background: #fffdf0 !important; }
 .prio-table .pareto-row td:first-child { border-left: 3px solid #fdd835; padding-left: 9px; }
 .pareto-star { color: #f9a825; margin-left: 3px; font-size: 12px; }
+.nf-cell { max-width: 260px; }
+.nf-chip { display: inline-block; background: #eef2f7; color: #37474f; border: 1px solid #dde3ed; border-radius: 4px; padding: 1px 6px; margin: 1px 3px 1px 0; font-size: 11px; font-weight: 600; font-variant-numeric: tabular-nums; cursor: help; }
+.nf-chip:hover { background: #dde7f2; border-color: #b0c4de; }
+details.nf-more { display: inline-block; vertical-align: top; }
+details.nf-more summary { display: inline-block; list-style: none; cursor: pointer; background: #1e3a5f; color: #fff; border-radius: 4px; padding: 1px 7px; font-size: 11px; font-weight: 700; user-select: none; }
+details.nf-more summary::-webkit-details-marker { display: none; }
+details.nf-more summary:hover { background: #2c4f7c; }
+.nf-more-body { margin-top: 4px; }
 .group-badge { display: inline-block; padding: 2px 8px; border-radius: 12px; font-size: 10.5px; font-weight: 700; white-space: nowrap; }
 .group-badge.caixa      { background: #e8f5e9; color: #2e7d32; }
 .group-badge.transicao  { background: #fff3e0; color: #e65100; }
@@ -1156,7 +1176,13 @@ $tabMedical   = Gerar-TabEmpresa $dadosEmp[2] "Medical"
 $prioJson = "["
 $prioItems = @()
 foreach ($cl in $todosOrdenados) {
-    $prioItems += "{`"n`":`"$(Esc-Html $cl.n)`",`"c`":`"$($cl.c)`",`"v`":$($cl.v),`"d`":$($cl.d),`"a`":`"$($cl.a)`",`"g`":`"$($cl.g)`",`"go`":$($cl.go),`"p`":$($cl.p),`"cnt`":$($cl.cnt)}"
+    # Lista de NFs do cliente: [{f:"737",v:9600,d:"15/09/2026",a:12}, ...]
+    $nfItems = @()
+    foreach ($__n in @($cl.nfs)) {
+        $nfItems += "{`"f`":`"$($__n.nf)`",`"v`":$($__n.val),`"d`":`"$($__n.venc)`",`"a`":$($__n.dias)}"
+    }
+    $nfJson = "[" + ($nfItems -join ",") + "]"
+    $prioItems += "{`"n`":`"$(Esc-Html $cl.n)`",`"c`":`"$($cl.c)`",`"v`":$($cl.v),`"d`":$($cl.d),`"a`":`"$($cl.a)`",`"g`":`"$($cl.g)`",`"go`":$($cl.go),`"p`":$($cl.p),`"cnt`":$($cl.cnt),`"nfs`":$nfJson}"
 }
 $prioJson += ($prioItems -join ",") + "]"
 
@@ -1718,6 +1744,7 @@ $CSS
               <th onclick="sortPrio(4)" style="text-align:center">Faixa</th>
               <th onclick="sortPrio(5)" style="text-align:center">Grupo</th>
               <th style="text-align:center">Titulos</th>
+              <th style="text-align:left">Notas Fiscais</th>
             </tr>
           </thead>
           <tbody id="prioBody"></tbody>
@@ -1773,14 +1800,30 @@ function renderPrio(){
   sorted.forEach(function(r){
     if(r.g!==lastG){
       var lbl={'caixa':'&#x1F4B5; CAIXA RAPIDO (1-30 dias)','transicao':'&#x23F0; TRANSICAO (31-60 dias)','negociacao':'&#x1F91D; NEGOCIACAO (61-90+ dias)','regua':'&#x2696;&#xFE0F; REGUA / JURIDICO'}[r.g]||r.g;
-      html+='<tr class="group-sep"><td colspan="7">'+lbl+'</td></tr>';
+      html+='<tr class="group-sep"><td colspan="8">'+lbl+'</td></tr>';
       lastG=r.g;
     }
     var rowCls=r.p?'pareto-row':'';
     var star=r.p?'<span class="pareto-star">&#x2605;</span>':'';
     var bval=r.v.toLocaleString('pt-BR',{style:'currency',currency:'BRL'});
     var gcls={'caixa':'caixa','transicao':'transicao','negociacao':'negociacao','regua':'regua'}[r.g]||'gray';
-    html+='<tr class="'+rowCls+'"><td>'+r.n+star+'</td><td>'+r.c+'</td><td style="text-align:right;font-weight:700;color:#1e3a5f">'+bval+'</td><td style="text-align:center;font-weight:700">'+r.d+'d</td><td style="text-align:center">'+r.a+'</td><td style="text-align:center"><span class="group-badge '+gcls+'">'+r.g+'</span></td><td style="text-align:center;color:#888">'+r.cnt+'</td></tr>';
+    var nfs=r.nfs||[];
+    var nfHtml='';
+    if(nfs.length===0){ nfHtml='<span style="color:#ccc">&mdash;</span>'; }
+    else {
+      var vis=nfs.slice(0,4).map(function(x){
+        var vf=x.v.toLocaleString('pt-BR',{style:'currency',currency:'BRL'});
+        return '<span class="nf-chip" title="'+vf+' &middot; venc '+x.d+' &middot; '+x.a+' dias">'+x.f+'</span>';
+      }).join('');
+      if(nfs.length>4){
+        var resto=nfs.slice(4).map(function(x){
+          var vf=x.v.toLocaleString('pt-BR',{style:'currency',currency:'BRL'});
+          return '<span class="nf-chip" title="'+vf+' &middot; venc '+x.d+' &middot; '+x.a+' dias">'+x.f+'</span>';
+        }).join('');
+        nfHtml=vis+'<details class="nf-more"><summary>+'+(nfs.length-4)+'</summary><div class="nf-more-body">'+resto+'</div></details>';
+      } else { nfHtml=vis; }
+    }
+    html+='<tr class="'+rowCls+'"><td>'+r.n+star+'</td><td>'+r.c+'</td><td style="text-align:right;font-weight:700;color:#1e3a5f">'+bval+'</td><td style="text-align:center;font-weight:700">'+r.d+'d</td><td style="text-align:center">'+r.a+'</td><td style="text-align:center"><span class="group-badge '+gcls+'">'+r.g+'</span></td><td style="text-align:center;color:#888">'+r.cnt+'</td><td class="nf-cell">'+nfHtml+'</td></tr>';
   });
   document.getElementById('prioBody').innerHTML=html;
 }

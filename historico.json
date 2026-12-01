@@ -1,10 +1,902 @@
-﻿{
-    "data":  "2026-12-01",
-    "inad31":  0,
-    "atraso":  0,
-    "cliInad":  0,
-    "cliAtr":  0,
-    "titInad":  0,
-    "titAtr":  0,
-    "casos90":  0
-}
+﻿[
+    {
+        "data":  "2026-07-08",
+        "inad31":  636111.08,
+        "atraso":  191145.14,
+        "cliInad":  101,
+        "cliAtr":  19,
+        "titInad":  206,
+        "titAtr":  44,
+        "casos90":  172
+    },
+    {
+        "data":  "2026-07-10",
+        "inad31":  658534.3,
+        "atraso":  306607.74,
+        "cliInad":  104,
+        "cliAtr":  31,
+        "titInad":  212,
+        "titAtr":  66,
+        "casos90":  178
+    },
+    {
+        "data":  "2026-07-12",
+        "inad31":  703058.4,
+        "atraso":  262083.64,
+        "cliInad":  107,
+        "cliAtr":  28,
+        "titInad":  221,
+        "titAtr":  57,
+        "casos90":  178
+    },
+    {
+        "data":  "2026-07-13",
+        "inad31":  703058.4,
+        "atraso":  222879.7,
+        "cliInad":  107,
+        "cliAtr":  26,
+        "titInad":  221,
+        "titAtr":  55,
+        "casos90":  178
+    },
+    {
+        "data":  "2026-07-14",
+        "inad31":  693181.74,
+        "atraso":  143159.82,
+        "cliInad":  106,
+        "cliAtr":  17,
+        "titInad":  218,
+        "titAtr":  32,
+        "casos90":  177
+    },
+    {
+        "data":  "2026-07-15",
+        "inad31":  695527.99,
+        "atraso":  158959.06,
+        "cliInad":  107,
+        "cliAtr":  17,
+        "titInad":  219,
+        "titAtr":  38,
+        "casos90":  179
+    },
+    {
+        "data":  "2026-07-16",
+        "inad31":  689152.99,
+        "atraso":  122009.29,
+        "cliInad":  106,
+        "cliAtr":  12,
+        "titInad":  215,
+        "titAtr":  28,
+        "casos90":  178
+    },
+    {
+        "data":  "2026-07-17",
+        "inad31":  673868.32,
+        "atraso":  138314.86,
+        "cliInad":  105,
+        "cliAtr":  15,
+        "titInad":  209,
+        "titAtr":  26,
+        "casos90":  176
+    },
+    {
+        "data":  "2026-07-18",
+        "inad31":  673868.32,
+        "atraso":  138314.86,
+        "cliInad":  105,
+        "cliAtr":  15,
+        "titInad":  209,
+        "titAtr":  26,
+        "casos90":  176
+    },
+    {
+        "data":  "2026-07-19",
+        "inad31":  683068.32,
+        "atraso":  116164.86,
+        "cliInad":  105,
+        "cliAtr":  14,
+        "titInad":  212,
+        "titAtr":  22,
+        "casos90":  178
+    },
+    {
+        "data":  "2026-07-20",
+        "inad31":  684069.6,
+        "atraso":  85563.58,
+        "cliInad":  105,
+        "cliAtr":  12,
+        "titInad":  213,
+        "titAtr":  18,
+        "casos90":  178
+    },
+    {
+        "data":  "2026-07-21",
+        "inad31":  665719.6,
+        "atraso":  111492.62,
+        "cliInad":  104,
+        "cliAtr":  16,
+        "titInad":  207,
+        "titAtr":  26,
+        "casos90":  172
+    },
+    {
+        "data":  "2026-07-22",
+        "inad31":  671136.26,
+        "atraso":  79455.38,
+        "cliInad":  105,
+        "cliAtr":  10,
+        "titInad":  209,
+        "titAtr":  17,
+        "casos90":  172
+    },
+    {
+        "data":  "2026-07-23",
+        "inad31":  676454.42,
+        "atraso":  98961.34,
+        "cliInad":  106,
+        "cliAtr":  14,
+        "titInad":  210,
+        "titAtr":  22,
+        "casos90":  173
+    },
+    {
+        "data":  "2026-07-24",
+        "inad31":  680831.01,
+        "atraso":  102494.68,
+        "cliInad":  106,
+        "cliAtr":  14,
+        "titInad":  210,
+        "titAtr":  23,
+        "casos90":  174
+    },
+    {
+        "data":  "2026-07-27",
+        "inad31":  681931.01,
+        "atraso":  87772.06,
+        "cliInad":  107,
+        "cliAtr":  11,
+        "titInad":  211,
+        "titAtr":  20,
+        "casos90":  177
+    },
+    {
+        "data":  "2026-07-28",
+        "inad31":  673424.96,
+        "atraso":  116617.89,
+        "cliInad":  105,
+        "cliAtr":  14,
+        "titInad":  208,
+        "titAtr":  25,
+        "casos90":  178
+    },
+    {
+        "data":  "2026-07-29",
+        "inad31":  669047.25,
+        "atraso":  70872.06,
+        "cliInad":  104,
+        "cliAtr":  9,
+        "titInad":  207,
+        "titAtr":  19,
+        "casos90":  177
+    },
+    {
+        "data":  "2026-07-30",
+        "inad31":  672297.25,
+        "atraso":  67622.06,
+        "cliInad":  104,
+        "cliAtr":  9,
+        "titInad":  208,
+        "titAtr":  18,
+        "casos90":  177
+    },
+    {
+        "data":  "2026-07-31",
+        "inad31":  666979.09,
+        "atraso":  83574.54,
+        "cliInad":  103,
+        "cliAtr":  14,
+        "titInad":  207,
+        "titAtr":  24,
+        "casos90":  176
+    },
+    {
+        "data":  "2026-08-03",
+        "inad31":  666979.09,
+        "atraso":  90158.7,
+        "cliInad":  103,
+        "cliAtr":  13,
+        "titInad":  207,
+        "titAtr":  22,
+        "casos90":  176
+    },
+    {
+        "data":  "2026-08-04",
+        "inad31":  666979.09,
+        "atraso":  84359.03,
+        "cliInad":  103,
+        "cliAtr":  15,
+        "titInad":  207,
+        "titAtr":  26,
+        "casos90":  176
+    },
+    {
+        "data":  "2026-08-05",
+        "inad31":  666979.11,
+        "atraso":  86692.34,
+        "cliInad":  104,
+        "cliAtr":  12,
+        "titInad":  208,
+        "titAtr":  23,
+        "casos90":  176
+    },
+    {
+        "data":  "2026-08-07",
+        "inad31":  666979.11,
+        "atraso":  91292.34,
+        "cliInad":  104,
+        "cliAtr":  12,
+        "titInad":  208,
+        "titAtr":  24,
+        "casos90":  176
+    },
+    {
+        "data":  "2026-08-10",
+        "inad31":  672695.79,
+        "atraso":  148052.32,
+        "cliInad":  104,
+        "cliAtr":  22,
+        "titInad":  213,
+        "titAtr":  34,
+        "casos90":  181
+    },
+    {
+        "data":  "2026-08-11",
+        "inad31":  657695.79,
+        "atraso":  140385.66,
+        "cliInad":  104,
+        "cliAtr":  20,
+        "titInad":  206,
+        "titAtr":  31,
+        "casos90":  174
+    },
+    {
+        "data":  "2026-08-12",
+        "inad31":  657695.79,
+        "atraso":  140385.66,
+        "cliInad":  104,
+        "cliAtr":  20,
+        "titInad":  206,
+        "titAtr":  31,
+        "casos90":  174
+    },
+    {
+        "data":  "2026-08-13",
+        "inad31":  659087.47,
+        "atraso":  145924,
+        "cliInad":  106,
+        "cliAtr":  20,
+        "titInad":  206,
+        "titAtr":  32,
+        "casos90":  173
+    },
+    {
+        "data":  "2026-08-14",
+        "inad31":  661599.89,
+        "atraso":  136749.48,
+        "cliInad":  107,
+        "cliAtr":  17,
+        "titInad":  207,
+        "titAtr":  29,
+        "casos90":  173
+    },
+    {
+        "data":  "2026-08-17",
+        "inad31":  637299.89,
+        "atraso":  139682.35,
+        "cliInad":  105,
+        "cliAtr":  21,
+        "titInad":  203,
+        "titAtr":  34,
+        "casos90":  173
+    },
+    {
+        "data":  "2026-08-18",
+        "inad31":  629414.95,
+        "atraso":  120493.76,
+        "cliInad":  104,
+        "cliAtr":  16,
+        "titInad":  198,
+        "titAtr":  27,
+        "casos90":  170
+    },
+    {
+        "data":  "2026-08-19",
+        "inad31":  596104.97,
+        "atraso":  115559.48,
+        "cliInad":  98,
+        "cliAtr":  16,
+        "titInad":  189,
+        "titAtr":  24,
+        "casos90":  160
+    },
+    {
+        "data":  "2026-08-20",
+        "inad31":  588504.97,
+        "atraso":  105625.83,
+        "cliInad":  96,
+        "cliAtr":  15,
+        "titInad":  187,
+        "titAtr":  22,
+        "casos90":  161
+    },
+    {
+        "data":  "2026-08-21",
+        "inad31":  44540.94,
+        "atraso":  38401.28,
+        "cliInad":  5,
+        "cliAtr":  5,
+        "titInad":  10,
+        "titAtr":  6,
+        "casos90":  7
+    },
+    {
+        "data":  "2026-08-24",
+        "inad31":  597375.4,
+        "atraso":  203191.62,
+        "cliInad":  99,
+        "cliAtr":  21,
+        "titInad":  188,
+        "titAtr":  33,
+        "casos90":  158
+    },
+    {
+        "data":  "2026-08-25",
+        "inad31":  597375.4,
+        "atraso":  307791.62,
+        "cliInad":  99,
+        "cliAtr":  23,
+        "titInad":  188,
+        "titAtr":  36,
+        "casos90":  159
+    },
+    {
+        "data":  "2026-08-26",
+        "inad31":  598475.4,
+        "atraso":  226705.17,
+        "cliInad":  100,
+        "cliAtr":  17,
+        "titInad":  189,
+        "titAtr":  27,
+        "casos90":  159
+    },
+    {
+        "data":  "2026-08-27",
+        "inad31":  499545.01,
+        "atraso":  67478.23,
+        "cliInad":  94,
+        "cliAtr":  11,
+        "titInad":  173,
+        "titAtr":  18,
+        "casos90":  147
+    },
+    {
+        "data":  "2026-08-28",
+        "inad31":  499545.01,
+        "atraso":  67478.23,
+        "cliInad":  94,
+        "cliAtr":  11,
+        "titInad":  173,
+        "titAtr":  18,
+        "casos90":  147
+    },
+    {
+        "data":  "2026-08-29",
+        "inad31":  487362.21,
+        "atraso":  104358.7,
+        "cliInad":  92,
+        "cliAtr":  17,
+        "titInad":  169,
+        "titAtr":  26,
+        "casos90":  144
+    },
+    {
+        "data":  "2026-08-31",
+        "inad31":  487362.21,
+        "atraso":  104358.7,
+        "cliInad":  92,
+        "cliAtr":  17,
+        "titInad":  169,
+        "titAtr":  26,
+        "casos90":  144
+    },
+    {
+        "data":  "2026-09-01",
+        "inad31":  487362.21,
+        "atraso":  102692.03,
+        "cliInad":  92,
+        "cliAtr":  17,
+        "titInad":  169,
+        "titAtr":  26,
+        "casos90":  144
+    },
+    {
+        "data":  "2026-09-02",
+        "inad31":  487362.21,
+        "atraso":  81849.69,
+        "cliInad":  92,
+        "cliAtr":  14,
+        "titInad":  169,
+        "titAtr":  21,
+        "casos90":  144
+    },
+    {
+        "data":  "2026-09-03",
+        "inad31":  489128.88,
+        "atraso":  80577.93,
+        "cliInad":  93,
+        "cliAtr":  14,
+        "titInad":  169,
+        "titAtr":  26,
+        "casos90":  142
+    },
+    {
+        "data":  "2026-09-04",
+        "inad31":  489128.88,
+        "atraso":  68753.13,
+        "cliInad":  93,
+        "cliAtr":  15,
+        "titInad":  169,
+        "titAtr":  25,
+        "casos90":  142
+    },
+    {
+        "data":  "2026-09-08",
+        "inad31":  497788.88,
+        "atraso":  134809.85,
+        "cliInad":  94,
+        "cliAtr":  15,
+        "titInad":  171,
+        "titAtr":  30,
+        "casos90":  145
+    },
+    {
+        "data":  "2026-09-09",
+        "inad31":  507538.88,
+        "atraso":  101141.85,
+        "cliInad":  95,
+        "cliAtr":  16,
+        "titInad":  172,
+        "titAtr":  27,
+        "casos90":  147
+    },
+    {
+        "data":  "2026-09-10",
+        "inad31":  507538.88,
+        "atraso":  113018.93,
+        "cliInad":  95,
+        "cliAtr":  18,
+        "titInad":  172,
+        "titAtr":  29,
+        "casos90":  148
+    },
+    {
+        "data":  "2026-09-11",
+        "inad31":  497258.87,
+        "atraso":  100726.52,
+        "cliInad":  95,
+        "cliAtr":  15,
+        "titInad":  167,
+        "titAtr":  26,
+        "casos90":  143
+    },
+    {
+        "data":  "2026-09-14",
+        "inad31":  499604.6,
+        "atraso":  107330.61,
+        "cliInad":  95,
+        "cliAtr":  16,
+        "titInad":  168,
+        "titAtr":  28,
+        "casos90":  143
+    },
+    {
+        "data":  "2026-09-15",
+        "inad31":  499604.6,
+        "atraso":  95565.6,
+        "cliInad":  95,
+        "cliAtr":  12,
+        "titInad":  168,
+        "titAtr":  24,
+        "casos90":  145
+    },
+    {
+        "data":  "2026-09-16",
+        "inad31":  490695.48,
+        "atraso":  118662.16,
+        "cliInad":  93,
+        "cliAtr":  12,
+        "titInad":  166,
+        "titAtr":  28,
+        "casos90":  144
+    },
+    {
+        "data":  "2026-09-17",
+        "inad31":  478402.74,
+        "atraso":  74752.34,
+        "cliInad":  88,
+        "cliAtr":  8,
+        "titInad":  162,
+        "titAtr":  21,
+        "casos90":  142
+    },
+    {
+        "data":  "2026-09-18",
+        "inad31":  478402.74,
+        "atraso":  74752.34,
+        "cliInad":  88,
+        "cliAtr":  8,
+        "titInad":  162,
+        "titAtr":  21,
+        "casos90":  143
+    },
+    {
+        "data":  "2026-09-21",
+        "inad31":  485610.48,
+        "atraso":  65377.93,
+        "cliInad":  89,
+        "cliAtr":  11,
+        "titInad":  167,
+        "titAtr":  15,
+        "casos90":  143
+    },
+    {
+        "data":  "2026-09-22",
+        "inad31":  482083.66,
+        "atraso":  66977.93,
+        "cliInad":  88,
+        "cliAtr":  10,
+        "titInad":  166,
+        "titAtr":  15,
+        "casos90":  143
+    },
+    {
+        "data":  "2026-09-23",
+        "inad31":  477683.66,
+        "atraso":  64812.55,
+        "cliInad":  88,
+        "cliAtr":  15,
+        "titInad":  164,
+        "titAtr":  16,
+        "casos90":  140
+    },
+    {
+        "data":  "2026-09-24",
+        "inad31":  467383.66,
+        "atraso":  76354.21,
+        "cliInad":  87,
+        "cliAtr":  17,
+        "titInad":  162,
+        "titAtr":  19,
+        "casos90":  139
+    },
+    {
+        "data":  "2026-09-25",
+        "inad31":  470196.16,
+        "atraso":  66041.71,
+        "cliInad":  88,
+        "cliAtr":  10,
+        "titInad":  163,
+        "titAtr":  16,
+        "casos90":  139
+    },
+    {
+        "data":  "2026-09-28",
+        "inad31":  471296.16,
+        "atraso":  88013.38,
+        "cliInad":  88,
+        "cliAtr":  15,
+        "titInad":  164,
+        "titAtr":  20,
+        "casos90":  140
+    },
+    {
+        "data":  "2026-09-29",
+        "inad31":  471296.16,
+        "atraso":  77848.71,
+        "cliInad":  88,
+        "cliAtr":  17,
+        "titInad":  164,
+        "titAtr":  18,
+        "casos90":  140
+    },
+    {
+        "data":  "2026-09-30",
+        "inad31":  471296.16,
+        "atraso":  77848.71,
+        "cliInad":  88,
+        "cliAtr":  17,
+        "titInad":  164,
+        "titAtr":  18,
+        "casos90":  140
+    },
+    {
+        "data":  "2026-10-01",
+        "inad31":  471296.16,
+        "atraso":  79228.71,
+        "cliInad":  88,
+        "cliAtr":  13,
+        "titInad":  164,
+        "titAtr":  19,
+        "casos90":  140
+    },
+    {
+        "data":  "2026-10-02",
+        "inad31":  471296.16,
+        "atraso":  79228.71,
+        "cliInad":  88,
+        "cliAtr":  13,
+        "titInad":  164,
+        "titAtr":  19,
+        "casos90":  140
+    },
+    {
+        "data":  "2026-10-05",
+        "inad31":  477121.69,
+        "atraso":  96395.38,
+        "cliInad":  89,
+        "cliAtr":  8,
+        "titInad":  164,
+        "titAtr":  19,
+        "casos90":  140
+    },
+    {
+        "data":  "2026-10-06",
+        "inad31":  477121.69,
+        "atraso":  95015.4,
+        "cliInad":  89,
+        "cliAtr":  13,
+        "titInad":  164,
+        "titAtr":  19,
+        "casos90":  140
+    },
+    {
+        "data":  "2026-10-07",
+        "inad31":  477121.69,
+        "atraso":  123360.05,
+        "cliInad":  89,
+        "cliAtr":  13,
+        "titInad":  164,
+        "titAtr":  21,
+        "casos90":  140
+    },
+    {
+        "data":  "2026-10-08",
+        "inad31":  477121.69,
+        "atraso":  145340.96,
+        "cliInad":  89,
+        "cliAtr":  12,
+        "titInad":  164,
+        "titAtr":  25,
+        "casos90":  141
+    },
+    {
+        "data":  "2026-10-13",
+        "inad31":  517114.73,
+        "atraso":  143991.25,
+        "cliInad":  90,
+        "cliAtr":  12,
+        "titInad":  171,
+        "titAtr":  22,
+        "casos90":  143
+    },
+    {
+        "data":  "2026-10-14",
+        "inad31":  519627.13,
+        "atraso":  222890.77,
+        "cliInad":  89,
+        "cliAtr":  16,
+        "titInad":  172,
+        "titAtr":  30,
+        "casos90":  143
+    },
+    {
+        "data":  "2026-10-15",
+        "inad31":  519627.13,
+        "atraso":  221924.1,
+        "cliInad":  89,
+        "cliAtr":  16,
+        "titInad":  172,
+        "titAtr":  30,
+        "casos90":  144
+    },
+    {
+        "data":  "2026-10-16",
+        "inad31":  519627.13,
+        "atraso":  214790.77,
+        "cliInad":  89,
+        "cliAtr":  14,
+        "titInad":  172,
+        "titAtr":  28,
+        "casos90":  144
+    },
+    {
+        "data":  "2026-10-19",
+        "inad31":  522627.13,
+        "atraso":  237452.02,
+        "cliInad":  90,
+        "cliAtr":  16,
+        "titInad":  173,
+        "titAtr":  33,
+        "casos90":  146
+    },
+    {
+        "data":  "2026-10-20",
+        "inad31":  523628.41,
+        "atraso":  264415.64,
+        "cliInad":  90,
+        "cliAtr":  18,
+        "titInad":  174,
+        "titAtr":  40,
+        "casos90":  148
+    },
+    {
+        "data":  "2026-10-21",
+        "inad31":  535168.44,
+        "atraso":  238134.08,
+        "cliInad":  92,
+        "cliAtr":  13,
+        "titInad":  176,
+        "titAtr":  32,
+        "casos90":  149
+    },
+    {
+        "data":  "2026-10-22",
+        "inad31":  533918.44,
+        "atraso":  256434.08,
+        "cliInad":  91,
+        "cliAtr":  15,
+        "titInad":  175,
+        "titAtr":  35,
+        "casos90":  148
+    },
+    {
+        "data":  "2026-10-23",
+        "inad31":  531298.44,
+        "atraso":  261395.75,
+        "cliInad":  91,
+        "cliAtr":  12,
+        "titInad":  175,
+        "titAtr":  35,
+        "casos90":  148
+    },
+    {
+        "data":  "2026-10-26",
+        "inad31":  579998.78,
+        "atraso":  265352.08,
+        "cliInad":  91,
+        "cliAtr":  12,
+        "titInad":  176,
+        "titAtr":  35,
+        "casos90":  148
+    },
+    {
+        "data":  "2026-10-27",
+        "inad31":  579998.78,
+        "atraso":  272648.18,
+        "cliInad":  91,
+        "cliAtr":  13,
+        "titInad":  176,
+        "titAtr":  36,
+        "casos90":  148
+    },
+    {
+        "data":  "2026-10-28",
+        "inad31":  517036.68,
+        "atraso":  256874.16,
+        "cliInad":  86,
+        "cliAtr":  13,
+        "titInad":  174,
+        "titAtr":  34,
+        "casos90":  145
+    },
+    {
+        "data":  "2026-10-29",
+        "inad31":  506581.66,
+        "atraso":  259132.49,
+        "cliInad":  84,
+        "cliAtr":  13,
+        "titInad":  170,
+        "titAtr":  35,
+        "casos90":  141
+    },
+    {
+        "data":  "2026-10-30",
+        "inad31":  525381.66,
+        "atraso":  241378.59,
+        "cliInad":  83,
+        "cliAtr":  14,
+        "titInad":  168,
+        "titAtr":  35,
+        "casos90":  140
+    },
+    {
+        "data":  "2026-11-03",
+        "inad31":  551559.66,
+        "atraso":  233352.97,
+        "cliInad":  83,
+        "cliAtr":  17,
+        "titInad":  170,
+        "titAtr":  36,
+        "casos90":  140
+    },
+    {
+        "data":  "2026-11-04",
+        "inad31":  559291.9,
+        "atraso":  228551.88,
+        "cliInad":  84,
+        "cliAtr":  18,
+        "titInad":  171,
+        "titAtr":  39,
+        "casos90":  141
+    },
+    {
+        "data":  "2026-11-06",
+        "inad31":  650925.73,
+        "atraso":  264506.88,
+        "cliInad":  93,
+        "cliAtr":  19,
+        "titInad":  181,
+        "titAtr":  40,
+        "casos90":  146
+    },
+    {
+        "data":  "2026-11-10",
+        "inad31":  632722.49,
+        "atraso":  194512.96,
+        "cliInad":  87,
+        "cliAtr":  20,
+        "titInad":  175,
+        "titAtr":  34,
+        "casos90":  135
+    },
+    {
+        "data":  "2026-11-11",
+        "inad31":  632722.49,
+        "atraso":  257396.73,
+        "cliInad":  87,
+        "cliAtr":  24,
+        "titInad":  175,
+        "titAtr":  46,
+        "casos90":  135
+    },
+    {
+        "data":  "2026-11-12",
+        "inad31":  630222.71,
+        "atraso":  250230.06,
+        "cliInad":  85,
+        "cliAtr":  22,
+        "titInad":  172,
+        "titAtr":  45,
+        "casos90":  133
+    },
+    {
+        "data":  "2026-11-17",
+        "inad31":  641427.15,
+        "atraso":  262467.29,
+        "cliInad":  86,
+        "cliAtr":  24,
+        "titInad":  175,
+        "titAtr":  49,
+        "casos90":  134
+    },
+    {
+        "data":  "2026-11-24",
+        "inad31":  697917.56,
+        "atraso":  227191.75,
+        "cliInad":  88,
+        "cliAtr":  15,
+        "titInad":  182,
+        "titAtr":  38,
+        "casos90":  137
+    }
+]
