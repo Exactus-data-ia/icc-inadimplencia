@@ -11,6 +11,7 @@ $OMIE_CP     = "https://app.omie.com.br/api/v1/financas/contapagar/"
 $META_VALOR  = 200000
 $META_INICIO = 1031143.11  # valor no inicio do tracking
 $META_DATA_INICIO = [datetime]"2026-06-01"  # inicio do painel: base do recuperado historico e da nova inadimplencia
+$REC_DIAS_ATRASO  = 15       # recuperado pago ate 15 dias apos o vencimento = "recebido em atraso"; 16+ = "inadimplencia recebida"
 $MIN_DIAS_UTEIS = 3          # banco reconhece boleto em 2 dias uteis; abaixo disso nao e inadimplencia
 $HIST_FILE   = "$REPO\historico.json"
 $EMAIL_CFG   = "$REPO\email-config.json"
@@ -1032,6 +1033,18 @@ details[open].curr-hist summary::before { transform: rotate(90deg); }
 .meta-stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px,1fr)); gap: 12px; border-top: 1px solid #f0f0f0; padding-top: 14px; }
 .meta-rec-detalhe { margin-top: 12px; padding: 10px 14px; background: #f7f9fb; border-left: 3px solid #43a047; border-radius: 0 6px 6px 0; font-size: 12px; color: #555; line-height: 1.6; }
 .meta-rec-detalhe div + div { margin-top: 4px; }
+.meta-rec-split { margin-top: 14px; padding: 14px 16px; border: 1px solid #e8ecf0; border-radius: 8px; }
+.meta-rec-split-title { font-size: 12px; font-weight: 700; color: #1e3a5f; text-transform: uppercase; letter-spacing: 0.5px; margin-bottom: 10px; }
+.meta-rec-split-bar { display: flex; height: 10px; border-radius: 5px; overflow: hidden; background: #eee; margin-bottom: 12px; }
+.meta-rec-split-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px,1fr)); gap: 12px; }
+.meta-rec-split-item { padding-left: 12px; border-left: 4px solid; }
+.meta-rec-split-item.atraso { border-color: #fb8c00; }
+.meta-rec-split-item.inad   { border-color: #c62828; }
+.meta-rec-split-val { font-size: 19px; font-weight: 800; line-height: 1.2; }
+.meta-rec-split-item.atraso .meta-rec-split-val { color: #e65100; }
+.meta-rec-split-item.inad   .meta-rec-split-val { color: #c62828; }
+.meta-rec-split-lbl { font-size: 12px; font-weight: 700; color: #444; margin-top: 3px; }
+.meta-rec-split-sub { font-size: 11px; color: #999; margin-top: 2px; }
 .meta-stat-val { font-size: 17px; font-weight: 800; line-height: 1.2; }
 .meta-stat-lbl { font-size: 11px; color: #999; margin-top: 3px; }
 .prio-summary { display: grid; grid-template-columns: repeat(3,1fr); gap: 14px; margin-bottom: 20px; }
@@ -1279,6 +1292,15 @@ $_recNovos   = @($_recTodos | Where-Object { $_.venc -ge $META_DATA_INICIO })   
 $recHistTotal   = [double]($_recTodos   | Measure-Object valor -Sum).Sum
 $recHistEstoque = [double]($_recEstoque | Measure-Object valor -Sum).Sum
 $recHistNovos   = [double]($_recNovos   | Measure-Object valor -Sum).Sum
+
+# Origem do recuperado: recebido em atraso (pago ate $REC_DIAS_ATRASO dias apos o vencimento)
+# vs inadimplencia recebida (pago com mais de $REC_DIAS_ATRASO dias de atraso)
+$_recAtraso = @($_recTodos | Where-Object { $_.dias -le $REC_DIAS_ATRASO })
+$_recInad   = @($_recTodos | Where-Object { $_.dias -gt $REC_DIAS_ATRASO })
+$recValAtraso = [double]($_recAtraso | Measure-Object valor -Sum).Sum
+$recValInad   = [double]($_recInad   | Measure-Object valor -Sum).Sum
+$recPctAtraso = if ($recHistTotal -gt 0) { [math]::Round($recValAtraso / $recHistTotal * 100, 1) } else { 0 }
+$recPctInad   = if ($recHistTotal -gt 0) { [math]::Round(100 - $recPctAtraso, 1) } else { 0 }
 
 # Nova inadimplencia = titulos que venceram a partir do inicio do painel e continuam em aberto
 $novaInadTotal = 0.0; $novaInadCnt = 0; $novaInad31 = 0.0; $estoqueAberto = 0.0; $estoqueAbertoCnt = 0
@@ -1553,7 +1575,8 @@ if ($_recTodos.Count -eq 0) {
         $baixasHtml += "<td style='font-size:11px;color:#666'>ICC $($c.emp)</td>"
         $baixasHtml += "<td>$(Esc-Html $c.cliente)</td>"
         $baixasHtml += "<td style='text-align:center;color:#999;font-size:11px'>$($c.venc.ToString('dd/MM/yyyy'))</td>"
-        $baixasHtml += "<td style='text-align:center;color:#999;font-size:11px'>$($c.dias) d</td>"
+        $__tipo = if ($c.dias -le $REC_DIAS_ATRASO) { "<span class='badge orange'>Atraso</span>" } else { "<span class='badge red'>Inadimplencia</span>" }
+        $baixasHtml += "<td style='text-align:center;white-space:nowrap'><span style='color:#999;font-size:11px'>$($c.dias) d</span> $__tipo</td>"
         $baixasHtml += "<td style='text-align:center;font-weight:600;color:#555'>$($c.nf)</td>"
         $baixasHtml += "<td style='text-align:right;font-weight:700;color:#2e7d32'>R`$ $($c.valor.ToString('N2',$ptBR2))</td>"
         $baixasHtml += "</tr>"
@@ -1759,6 +1782,22 @@ $CSS
         <div><div class="meta-stat-val" style="color:#e65100">$(Fmt-BRL $novaInadTotal)</div><div class="meta-stat-lbl">Nova inadimplencia ($novaInadCnt titulos em aberto)</div></div>
         <div><div class="meta-stat-val" style="color:#e53935">$(Fmt-BRL $recuperarTotal)</div><div class="meta-stat-lbl">Falta reduzir</div></div>
         <div><div class="meta-stat-val">$(Fmt-BRL $recDia)</div><div class="meta-stat-lbl">Recuperar / dia (necessario)</div></div>
+      </div>
+      <div class="meta-rec-split">
+        <div class="meta-rec-split-title">Origem do recuperado historico &mdash; $(Fmt-BRL $recHistTotal)</div>
+        <div class="meta-rec-split-bar"><div style="width:$($recPctAtraso.ToString([System.Globalization.CultureInfo]::InvariantCulture))%;background:#fb8c00"></div><div style="width:$($recPctInad.ToString([System.Globalization.CultureInfo]::InvariantCulture))%;background:#c62828"></div></div>
+        <div class="meta-rec-split-grid">
+          <div class="meta-rec-split-item atraso">
+            <div class="meta-rec-split-val">$(Fmt-BRL $recValAtraso)</div>
+            <div class="meta-rec-split-lbl">Contas recebidas em atraso &middot; $recPctAtraso%</div>
+            <div class="meta-rec-split-sub">$($_recAtraso.Count) titulos pagos ate $REC_DIAS_ATRASO dias apos o vencimento</div>
+          </div>
+          <div class="meta-rec-split-item inad">
+            <div class="meta-rec-split-val">$(Fmt-BRL $recValInad)</div>
+            <div class="meta-rec-split-lbl">Inadimplencia recebida &middot; $recPctInad%</div>
+            <div class="meta-rec-split-sub">$($_recInad.Count) titulos pagos com $($REC_DIAS_ATRASO + 1) dias ou mais de atraso</div>
+          </div>
+        </div>
       </div>
       <div class="meta-rec-detalhe">
         <div><strong>Recuperado historico</strong> = $(Fmt-BRL $recHistEstoque) do estoque que ja estava vencido em $($META_DATA_INICIO.ToString('dd/MM/yyyy')) ($($_recEstoque.Count) titulos) + $(Fmt-BRL $recHistNovos) de titulos que venceram depois e foram pagos com atraso ($($_recNovos.Count) titulos). Valor acumulado: nao diminui quando entra inadimplencia nova.</div>
