@@ -15,10 +15,15 @@ $HIST_FILE   = "$REPO\historico.json"
 $EMAIL_CFG   = "$REPO\email-config.json"
 $EMAIL_STAMP = "$REPO\email-sent.txt"
 
+# Credenciais do Omie ficam em omie-keys.json (fora do git: o repositorio e publico)
+$OMIE_KEYS_FILE = "$REPO\omie-keys.json"
+if (-not (Test-Path $OMIE_KEYS_FILE)) { Write-Host "[ERRO] $OMIE_KEYS_FILE nao encontrado. Abortando."; exit 1 }
+$OMIE_KEYS = Get-Content $OMIE_KEYS_FILE -Raw | ConvertFrom-Json
+
 $EMPRESAS = @(
-    @{ nome="Instituto"; cor="#2196F3"; grad="linear-gradient(135deg,#1e3a5f,#2196F3)"; app_key="3946880386449"; app_secret="0c15f825cded97455749c7d6b7558f1e" },
-    @{ nome="Telecom";   cor="#00BCD4"; grad="linear-gradient(135deg,#004d5f,#00BCD4)"; app_key="4472437527558"; app_secret="eb030b4871537b1d984ff4078a469f75" },
-    @{ nome="Medical";   emoji=""; cor="#4CAF50"; grad="linear-gradient(135deg,#1b4d1f,#4CAF50)"; app_key="7069173264153"; app_secret="9632f5b931f568b6b09accbf25f47496" }
+    @{ nome="Instituto"; cor="#2196F3"; grad="linear-gradient(135deg,#1e3a5f,#2196F3)"; app_key=$OMIE_KEYS.Instituto.app_key; app_secret=$OMIE_KEYS.Instituto.app_secret },
+    @{ nome="Telecom";   cor="#00BCD4"; grad="linear-gradient(135deg,#004d5f,#00BCD4)"; app_key=$OMIE_KEYS.Telecom.app_key; app_secret=$OMIE_KEYS.Telecom.app_secret },
+    @{ nome="Medical";   emoji=""; cor="#4CAF50"; grad="linear-gradient(135deg,#1b4d1f,#4CAF50)"; app_key=$OMIE_KEYS.Medical.app_key; app_secret=$OMIE_KEYS.Medical.app_secret }
 )
 
 # â”€â”€â”€ API helpers â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
