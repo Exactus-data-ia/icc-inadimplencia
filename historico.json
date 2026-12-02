@@ -1,15 +1,5 @@
 ﻿[
     {
-        "data":  "2026-07-10",
-        "inad31":  658534.3,
-        "atraso":  306607.74,
-        "cliInad":  104,
-        "cliAtr":  31,
-        "titInad":  212,
-        "titAtr":  66,
-        "casos90":  178
-    },
-    {
         "data":  "2026-07-12",
         "inad31":  703058.4,
         "atraso":  262083.64,
@@ -897,6 +887,16 @@
         "cliAtr":  17,
         "titInad":  169,
         "titAtr":  36,
+        "casos90":  137
+    },
+    {
+        "data":  "2026-12-02",
+        "inad31":  585850.93,
+        "atraso":  227737.94,
+        "cliInad":  89,
+        "cliAtr":  21,
+        "titInad":  169,
+        "titAtr":  40,
         "casos90":  137
     }
 ]
