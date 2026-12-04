@@ -892,11 +892,11 @@
     {
         "data":  "2026-12-04",
         "inad31":  583750.93,
-        "atraso":  212810.17,
+        "atraso":  208687.94,
         "cliInad":  89,
-        "cliAtr":  21,
+        "cliAtr":  20,
         "titInad":  169,
-        "titAtr":  41,
+        "titAtr":  40,
         "casos90":  137
     }
 ]
