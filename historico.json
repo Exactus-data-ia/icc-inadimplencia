@@ -891,12 +891,12 @@
     },
     {
         "data":  "2026-12-10",
-        "inad31":  591484.73,
-        "atraso":  241071.84,
-        "cliInad":  91,
-        "cliAtr":  27,
-        "titInad":  177,
-        "titAtr":  48,
-        "casos90":  136
+        "inad31":  594734.73,
+        "atraso":  237821.84,
+        "cliInad":  92,
+        "cliAtr":  26,
+        "titInad":  178,
+        "titAtr":  47,
+        "casos90":  139
     }
 ]
